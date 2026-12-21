@@ -1,0 +1,13 @@
+{
+  "name": "arena3d-sports-events",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 3D sports events hub with shared SQLite persistence and real-time updates.",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

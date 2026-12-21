@@ -1,0 +1,14 @@
+# Dependencies & environment
+node_modules/
+.env
+.env.*
+
+# Runtime SQLite database files (auto-created & seeded on startup)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

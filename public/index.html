@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena3D — Live Interactive Sports Events Hub</title>
+  <meta name="description" content="Explore and post community sports events inside an interactive 3D stadium arena. Real-time shared events, instant RSVP, and live sport filtering." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2322f58a' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='20' ry='8' fill='none' stroke='%2338bdf8' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2322f58a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Arena3D home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="url(#grad1)" stroke-width="2.5" />
+          <ellipse cx="18" cy="18" rx="14" ry="5.5" stroke="#38bdf8" stroke-width="2" transform="rotate(-24 18 18)" />
+          <circle cx="18" cy="18" r="3.2" fill="#22f58a" />
+          <defs>
+            <linearGradient id="grad1" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#22f58a" />
+              <stop offset="1" stop-color="#38bdf8" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Arena<span>3D</span></strong>
+        <small>Shared Sports Hub</small>
+      </span>
+    </a>
+
+    <nav class="topbar-actions" aria-label="Primary actions">
+      <span class="live-pill" id="liveStatus" title="Real-time shared updates">
+        <span class="live-dot"></span>
+        <span id="liveStatusText">Live Sync</span>
+      </span>
+      <button type="button" class="btn btn-ghost btn-sm" id="jumpEventsBtn">Browse Events</button>
+      <button type="button" class="btn btn-primary btn-sm" id="openCreateTopBtn">
+        <span class="btn-plus" aria-hidden="true">+</span> Post Event
+      </button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section with Full Interactive 3D Arena -->
+    <section class="hero" aria-label="Interactive 3D Sports Arena">
+      <div class="arena-stage" id="arenaStage">
+        <canvas id="arenaCanvas" aria-label="Interactive 3D stadium arena. Drag to rotate, scroll to zoom, click any floating sport sphere to filter events."></canvas>
+
+        <!-- Dynamic Tooltip for 3D Hover -->
+        <div class="arena-tooltip" id="arenaTooltip" role="status" aria-live="polite" hidden></div>
+
+        <!-- Subtle floating corner hero copy -->
+        <div class="hero-overlay">
+          <p class="eyebrow">Community Arena &bull; Real-Time Shared Feed</p>
+          <h1>Play, Host &amp; Explore<br /><span class="gradient-text">Sports in 3D</span></h1>
+          <p class="hero-sub">
+            Spin the stadium, click any orbiting sport sphere, or inspect live event beacons to discover matches and post your own for everyone to see.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary" id="openCreateHeroBtn">
+              <span class="btn-plus" aria-hidden="true">+</span> Add Sports Event
+            </button>
+            <button type="button" class="btn btn-secondary" id="exploreFeedBtn">
+              Explore Feed <span aria-hidden="true">&darr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Controls HUD -->
+        <div class="arena-hud-controls" aria-label="3D view controls">
+          <button type="button" class="hud-btn" id="toggleOrbitBtn" title="Pause or resume orbit rotation">
+            <span id="orbitIcon" aria-hidden="true">&#10074;&#10074;</span>
+            <span id="orbitLabel">Auto-Orbit</span>
+          </button>
+          <button type="button" class="hud-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" class="hud-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="hud-btn" id="resetCamBtn" title="Reset camera view">Reset View</button>
+        </div>
+
+        <!-- Bottom Drag Hint -->
+        <div class="arena-hint" id="arenaHint" aria-hidden="true">
+          <span>Drag to orbit</span>
+          <span class="dot">&bull;</span>
+          <span>Scroll to zoom</span>
+          <span class="dot">&bull;</span>
+          <span>Click any 3D orb or beacon</span>
+        </div>
+      </div>
+
+      <!-- Live Stats Ribbon -->
+      <div class="stats-strip" role="region" aria-label="Live community statistics">
+        <div class="stat-item">
+          <span class="stat-value" id="statEvents">0</span>
+          <span class="stat-label">Shared Events</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statParticipants">0</span>
+          <span class="stat-label">Players Joined</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statOpenSpots">0</span>
+          <span class="stat-label">Open Spots</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statSports">0</span>
+          <span class="stat-label">Active Sports</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Shared Events Section -->
+    <section class="events-section" id="eventsSection" aria-labelledby="eventsHeading">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Live Shared Database</p>
+          <h2 id="eventsHeading">Upcoming Sports Events</h2>
+        </div>
+        <div class="view-controls">
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button type="button" class="toggle-btn active" id="viewGridBtn" aria-pressed="true">3D Cards</button>
+            <button type="button" class="toggle-btn" id="viewListBtn" aria-pressed="false">Schedule</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="openCreateBarBtn">+ New Event</button>
+        </div>
+      </div>
+
+      <!-- Sport Filter Pills (Bidirectionally synced with 3D orbs!) -->
+      <div class="sport-chips" id="sportChips" role="tablist" aria-label="Filter by sport"></div>
+
+      <!-- Search, Sort & Open Toggle -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="search" id="searchInput" placeholder="Search by event, sport, venue, city, or organizer..." aria-label="Search sports events" />
+        </div>
+
+        <div class="toolbar-right">
+          <label class="switch-label">
+            <input type="checkbox" id="onlyOpenToggle" />
+            <span>Open spots only</span>
+          </label>
+
+          <label class="select-wrap">
+            <span class="sr-only">Sort events</span>
+            <select id="sortSelect" aria-label="Sort events">
+              <option value="soonest">Sort: Soonest</option>
+              <option value="popular">Sort: Most Joined</option>
+              <option value="newest">Sort: Newly Posted</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <p class="results-meta" id="resultsMeta">Loading live events&hellip;</p>
+
+      <!-- Event Cards / Schedule Container -->
+      <div class="events-grid" id="eventsContainer" aria-live="polite"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-orb" aria-hidden="true"></div>
+        <h3>No matching events found</h3>
+        <p>Be the first to host a match in this category, or clear your active filters.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Reset Filters</button>
+          <button type="button" class="btn btn-primary" id="openCreateEmptyBtn">+ Post an Event</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>Arena3D</strong> &mdash; Local preview with shared SQLite persistence &amp; real-time SSE sync. Ready to publish live to Spacefast when you approve.
+    </p>
+  </footer>
+
+  <!-- Create Event Modal -->
+  <div class="modal-backdrop" id="createModal" hidden aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Broadcast to the Arena</p>
+          <h2 id="createModalTitle">Post a Sports Event</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeCreateModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="createEventForm" novalidate>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="evTitle">Event Title *</label>
+            <input type="text" id="evTitle" name="title" placeholder="e.g., Friday Night 7v7 Turf League" maxlength="90" required />
+          </div>
+
+          <div class="field">
+            <label for="evSport">Sport *</label>
+            <select id="evSport" name="sport" required>
+              <option value="Football">Football</option>
+              <option value="Cricket">Cricket</option>
+              <option value="Basketball">Basketball</option>
+              <option value="Tennis">Tennis</option>
+              <option value="Badminton">Badminton</option>
+              <option value="Volleyball">Volleyball</option>
+              <option value="Running">Running</option>
+              <option value="Esports">Esports</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="evOrganizer">Your Name (Organizer) *</label>
+            <input type="text" id="evOrganizer" name="organizer" placeholder="e.g., Ishan Sharma" maxlength="50" required />
+          </div>
+
+          <div class="field">
+            <label for="evDate">Date *</label>
+            <input type="date" id="evDate" name="date" required />
+          </div>
+
+          <div class="field">
+            <label for="evTime">Start Time *</label>
+            <input type="time" id="evTime" name="time" value="18:30" required />
+          </div>
+
+          <div class="field">
+            <label for="evVenue">Venue / Arena *</label>
+            <input type="text" id="evVenue" name="venue" placeholder="e.g., Skyline Turf Court 1" maxlength="90" required />
+          </div>
+
+          <div class="field">
+            <label for="evCity">City *</label>
+            <input type="text" id="evCity" name="city" placeholder="e.g., Mumbai" maxlength="50" required />
+          </div>
+
+          <div class="field">
+            <label for="evMax">Max Players *</label>
+            <input type="number" id="evMax" name="maxPlayers" min="2" max="200" value="16" required />
+          </div>
+
+          <div class="field">
+            <label for="evFee">Entry Fee</label>
+            <input type="text" id="evFee" name="entryFee" placeholder="Free or ₹200" maxlength="24" value="Free" />
+          </div>
+
+          <div class="field field-full">
+            <label for="evLevel">Skill Level</label>
+            <select id="evLevel" name="skillLevel">
+              <option value="All Levels">All Levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Competitive">Competitive</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="evDesc">Match Notes &amp; Details</label>
+            <textarea id="evDesc" name="description" rows="3" maxlength="800" placeholder="Equipment, dress code, parking, format, or anything players should know..."></textarea>
+          </div>
+        </div>
+
+        <p class="form-error" id="createFormError" role="alert" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelCreateBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitCreateBtn">Launch Event into 3D Arena</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Event Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden aria-hidden="true">
+    <div class="modal-panel modal-panel-wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-header">
+        <div>
+          <span class="sport-badge" id="detailSportBadge">Sport</span>
+          <h2 id="detailTitle">Event Title</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeDetailModal" aria-label="Close details">&times;</button>
+      </div>
+
+      <div class="detail-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Quick Join Name Prompt Modal -->
+  <div class="modal-backdrop" id="joinModal" hidden aria-hidden="true">
+    <div class="modal-panel modal-panel-sm" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Claim Your Spot</p>
+          <h2 id="joinModalTitle">Join Match</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeJoinModal" aria-label="Close join dialog">&times;</button>
+      </div>
+
+      <form id="joinForm">
+        <p class="join-event-summary" id="joinEventSummary"></p>
+        <div class="field">
+          <label for="joinNameInput">Display Name *</label>
+          <input type="text" id="joinNameInput" maxlength="50" placeholder="Enter your name so players see you" required />
+        </div>
+        <p class="form-error" id="joinFormError" role="alert" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelJoinBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmJoinBtn">Confirm RSVP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
